@@ -5,7 +5,7 @@ Fluxos de trabalho em português para agentes de IA planejarem, implementarem, a
 [![CI](https://github.com/talesgomes27/agent-skills-pipelines/actions/workflows/ci.yml/badge.svg)](https://github.com/talesgomes27/agent-skills-pipelines/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Release](https://img.shields.io/badge/release-5.1.1-blue.svg)](distribution/catalog.json)
-[![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-Codex%20%7C%20Claude%20Code%20%7C%20Antigravity-6f42c1.svg)](docs/distribution/architecture.md)
 
 Uma skill é uma pasta de instruções que um agente de IA, como o Claude Code, o Codex ou o Antigravity, lê quando a tarefa pede. Estas skills, em português, dão ao agente um processo de trabalho: planejar antes de programar, implementar em etapas verificadas, auditar código herdado e publicar só com a sua autorização. Foram pensadas para ciência de dados, sites e dashboards em Streamlit ou Shiny, e automações.
@@ -116,7 +116,7 @@ Com muitos plugins instalados, o Claude Code pode listar as skills só pelo nome
 
 ### Codex, Antigravity e outros hosts
 
-O instalador instala grupos de skills, os bundles. O `development` traz planejamento, execução, auditoria, automações, dados pessoais e jurimetria; o `research` troca a auditoria e as automações por escrita e Quarto. Com Python 3.9 ou mais novo:
+O instalador instala grupos de skills, os bundles. O `development` traz planejamento, execução, auditoria, automações, dados pessoais e jurimetria; o `research` troca a auditoria e as automações por escrita e Quarto. Com Python 3.11 ou mais novo:
 
 ```bash
 git clone --branch stable https://github.com/talesgomes27/agent-skills-pipelines.git

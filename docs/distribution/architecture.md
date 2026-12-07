@@ -4,7 +4,7 @@ As skills ficam cada uma numa pasta da raiz do repositório. O catálogo em `dis
 
 ## Requisitos
 
-Python 3.9 ou mais novo e PyYAML 6.0.3. O instalador não baixa nada da rede e não executa scripts das skills.
+Python 3.11 ou mais novo e PyYAML 6.0.3. O instalador não baixa nada da rede e não executa scripts das skills.
 
 ```bash
 python3 -m venv .venv

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Selective local Agent Skills installer. Python 3.9+, PyYAML; no network calls."""
+"""Selective local Agent Skills installer. Python 3.11+, PyYAML; no network calls."""
 import argparse
 import hashlib
 import json
