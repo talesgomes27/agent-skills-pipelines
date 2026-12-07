@@ -4,6 +4,10 @@ As versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Não publicado]
 
+### Mudou
+
+- A versão mínima de Python do instalador, do `skill-loader` e dos scripts das skills passa de 3.9 para 3.11. O 3.9 e o 3.10 já não recebem correções, e o `ubuntu-latest` do GitHub, agora o 26.04, não tem build do 3.9. A CI roda no 3.11 e no 3.14. Nenhum código depende ainda de recurso novo: o 3.9 deixa de ser testado, não de funcionar.
+
 ### Plugins
 
 - O `pipeline-guardrails` aceita uma dispensa por projeto: `.claude/pipeline-guardrails.json` com `{"liberar": ["push"]}` faz o hook não decidir sobre esse efeito, e valem as regras `allow`, `ask` e `deny` do settings. Antes, o `ask` do hook vencia uma `allow` do projeto, e a única saída era desligar o plugin. Os ids são `push`, `deploy`, `migracao` e `dependencia`, gravados no `effects.json`. Sem o arquivo, o hook pergunta como antes. Arquivo inválido ou id desconhecido bloqueiam, e a pergunta passa a dizer como dispensar.

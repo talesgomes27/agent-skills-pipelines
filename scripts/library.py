@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate or rebuild a cold Agent Skills library index. Python 3.9+, PyYAML."""
+"""Validate or rebuild a cold Agent Skills library index. Python 3.11+, PyYAML."""
 import argparse
 import json
 import os
