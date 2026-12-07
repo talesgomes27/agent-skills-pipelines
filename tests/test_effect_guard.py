@@ -1,6 +1,8 @@
 import json
+import os
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -135,8 +137,26 @@ PASS = [
 ]
 
 
-def run(payload):
-    return subprocess.run([sys.executable, str(GUARD)], input=payload, capture_output=True, text=True, encoding='utf-8')
+EMPTY = tempfile.mkdtemp()  # projeto sem dispensa, para o teste não ler o settings de quem o roda
+
+
+def run(payload, project=EMPTY):
+    env = {k: v for k, v in os.environ.items() if k != 'CLAUDE_PROJECT_DIR'}
+    if project:
+        env['CLAUDE_PROJECT_DIR'] = project
+    return subprocess.run([sys.executable, str(GUARD)], input=payload, capture_output=True, text=True, encoding='utf-8', env=env)
+
+
+def project_with(content):
+    d = tempfile.mkdtemp()
+    os.mkdir(os.path.join(d, '.claude'))
+    with open(os.path.join(d, '.claude', 'pipeline-guardrails.json'), 'w', encoding='utf-8') as f:
+        f.write(content if isinstance(content, str) else json.dumps(content))
+    return d
+
+
+def bash(command, **extra):
+    return json.dumps({'tool_input': {'command': command}, **extra})
 
 
 class EffectGuard(unittest.TestCase):
@@ -172,6 +192,53 @@ class EffectGuard(unittest.TestCase):
         contract = (REPO / 'shared/common-contract.md').read_text(encoding='utf-8')
         for e in EFFECTS:
             self.assertIn('| ' + e['catalogo'], contract)
+
+
+    def test_released_effect_does_not_decide(self):
+        project = project_with({'liberar': ['push']})
+        for command in ['git push origin feat/x', 'gh pr create --fill', 'git -C . push']:
+            with self.subTest(command=command):
+                r = run(bash(command), project)
+                self.assertEqual((r.returncode, r.stdout), (0, ''), r.stderr)
+
+    def test_effect_not_released_still_asks(self):
+        project = project_with({'liberar': ['push']})
+        for command in ['pip install pandas', 'vercel --prod', 'git push && npm install express']:
+            with self.subTest(command=command):
+                r = run(bash(command), project)
+                self.assertEqual(json.loads(r.stdout)['hookSpecificOutput']['permissionDecision'], 'ask', r.stderr)
+
+    def test_without_release_file_asks_and_says_how_to_release(self):
+        r = run(bash('git push'))
+        reason = json.loads(r.stdout)['hookSpecificOutput']['permissionDecisionReason']
+        self.assertIn('"push"', reason)
+        self.assertIn('.claude/pipeline-guardrails.json', reason)
+        self.assertEqual(json.loads(run(bash('git push'), project_with({'liberar': []})).stdout)['hookSpecificOutput']['permissionDecision'], 'ask')
+
+    def test_release_file_falls_back_to_input_cwd(self):
+        project = project_with({'liberar': ['push']})
+        self.assertEqual(run(bash('git push', cwd=project), project=None).stdout, '')
+        self.assertIn('"ask"', run(bash('git push', cwd=EMPTY), project=None).stdout)
+
+    def test_invalid_release_file_fails_so_the_hook_blocks(self):
+        for content in ['{', {'liberar': ['pushh']}, {'liberar': 'push'}, ['push'], {}]:
+            with self.subTest(content=content):
+                r = run(bash('git status'), project_with(content))
+                self.assertNotEqual(r.returncode, 0)
+                self.assertIn('pipeline-guardrails.json', r.stderr)
+
+    def test_effect_ids_are_unique(self):
+        ids = [e['id'] for e in EFFECTS]
+        self.assertEqual(sorted(ids), sorted(set(ids)))
+        self.assertEqual(set(ids), {'push', 'deploy', 'migracao', 'dependencia'})
+
+    def test_only_the_guardrails_plugin_registers_the_hook(self):
+        # As pipelines têm source "./" e levam a pasta pipeline-guardrails/ no cache, mas o
+        # Claude Code só carrega hooks/hooks.json da raiz do plugin ou do campo "hooks".
+        self.assertFalse((REPO / 'hooks').exists())
+        plugins = json.loads((REPO / '.claude-plugin/marketplace.json').read_text(encoding='utf-8'))['plugins']
+        with_hooks = [p['name'] for p in plugins if 'hooks' in p or (REPO / p['source'] / 'hooks/hooks.json').is_file()]
+        self.assertEqual(with_hooks, ['pipeline-guardrails'])
 
 
 if __name__ == '__main__':
