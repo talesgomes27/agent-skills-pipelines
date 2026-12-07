@@ -11,7 +11,7 @@ As versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 ### Plugins
 
 - O `pipeline-guardrails` aceita uma dispensa por projeto: `.claude/pipeline-guardrails.json` com `{"liberar": ["push"]}` faz o hook não decidir sobre esse efeito, e valem as regras `allow`, `ask` e `deny` do settings. Antes, o `ask` do hook vencia uma `allow` do projeto, e a única saída era desligar o plugin. Os ids são `push`, `deploy`, `migracao` e `dependencia`, gravados no `effects.json`. Sem o arquivo, o hook pergunta como antes. Arquivo inválido ou id desconhecido bloqueiam, e a pergunta passa a dizer como dispensar.
-- O README do plugin explica que só ele registra o hook: as pipelines levam a pasta no cache, mas não a carregam. Explica também que desativá-lo com o pacote `completo` ativo não funciona.
+- O README do plugin explica que só ele registra o hook: as pipelines levam a pasta no cache, mas não a carregam. Explica também que desativá-lo com o pacote `completo` ativo não é confiável, porque o `completo` o declara como dependência.
 
 ## [5.1.1] - 2026-11-17
 
