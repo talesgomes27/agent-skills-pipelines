@@ -4,6 +4,15 @@ As versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Não publicado]
 
+## [5.2.0] - 2026-12-08
+
+Comparada com a 5.1.1 (`fea1ae7`). O `pipeline-guardrails` aceita dispensar efeitos por projeto, a versão mínima de Python passa a 3.11, e o `/cenarios` ganha o destino `sem-skill`, a estatística dos gatilhos e o subcomando `estado`. É MINOR porque o hook ganha um recurso opcional e as avaliações ganham ferramentas novas; o corpo das skills não muda além da versão de Python citada no `skill-loader`. O piso de Python sobe sem quebra de código: o 3.9 e o 3.10 deixam de ser testados, não de funcionar.
+
+### Como atualizar
+
+- **No Claude Code:** `claude plugin marketplace update agent-skills-pipelines` e `claude plugin update <plugin>` em cada plugin instalado; o README tem um laço para atualizar todos. Não há plugin novo. Para dispensar um efeito do `pipeline-guardrails` num projeto, crie `.claude/pipeline-guardrails.json`, como explica o README do plugin; sem o arquivo, nada muda.
+- **Pelo `scripts/skills.py`:** repita a instalação com `--update`, de preferência com Python 3.11 ou mais novo.
+
 ### Mudou
 
 - A versão mínima de Python do instalador, do `skill-loader` e dos scripts das skills passa de 3.9 para 3.11. O 3.9 e o 3.10 já não recebem correções, e o `ubuntu-latest` do GitHub, agora o 26.04, não tem build do 3.9. A CI roda no 3.11 e no 3.14. Nenhum código depende ainda de recurso novo: o 3.9 deixa de ser testado, não de funcionar.
